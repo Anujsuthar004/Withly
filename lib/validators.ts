@@ -220,6 +220,7 @@ export const authCredentialSchema = z.object({
 });
 
 export const signUpSchema = authCredentialSchema.extend({
+  nextPath: z.string().max(256).optional(),
   displayName: z.string().trim().min(2).max(60),
   acceptedTerms: z.literal(true, { error: "You must be at least 18 and accept the legal terms." }),
   captchaToken: z.string().trim().optional().nullable(),

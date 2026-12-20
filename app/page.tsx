@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, BookOpen, Check, Coffee, Headphones, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { growthIntent, signupUrl } from "@/lib/intent";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -16,7 +17,9 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
   const params = await searchParams;
   const { user, feed, feedError, isSampleFeed } = await getLandingPageState();
-  const nextPath = normalizeNextPath(params.next);
+  const destination = normalizeNextPath(params.next);
+  const nextPath = /^\/(?:$|[?#]|auth\/callback)/.test(destination) ? "/feed" : destination;
+  const signup = params.mode === "signup" && Boolean(growthIntent(nextPath));
   if (user) redirect(nextPath);
 
   return (
@@ -59,11 +62,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className={styles.sessions} id="open-requests" aria-labelledby="sessions-title">
           <div className={styles.sectionHead}>
             <div><p className={styles.kicker}>PICK YOUR NEXT PLAN</p><h2 id="sessions-title">Small plans. <span>Good possibilities.</span></h2></div>
-            <span className={styles.count}>{isSampleFeed ? "Example sessions" : `${feed.length} open ${feed.length === 1 ? "session" : "sessions"}`}</span>
+            <span className={styles.count}>{feedError ? "Unavailable" : isSampleFeed ? "Example sessions" : `${feed.length} open ${feed.length === 1 ? "session" : "sessions"}`}</span>
           </div>
           <p className={styles.sectionDescription}>{isSampleFeed ? "A peek at the kind of plans you can make. These are examples, not live sessions." : "Explore public session previews. Sign in to request to join and coordinate privately."}</p>
           {feedError ? <p className={styles.notice} role="status">Open requests are temporarily unavailable. {feedError}</p> : null}
-          {!feedError && !isSampleFeed && feed.length === 0 ? <p className={styles.notice}>No open sessions right now. Sign in and be the first to make a plan.</p> : null}
+          {!feedError && !isSampleFeed && feed.length === 0 ? <div className={styles.notice}><strong>No open sessions right now.</strong> Set a time for your next study session, work sprint or coffee break and invite someone to join.</div> : null}
+          <div className={styles.planActions}>
+            <Link className={styles.primary} href={signupUrl("/requests/new")}>Host a session <ArrowRight size={18} /></Link>
+            <Link className={styles.textLink} href={signupUrl("/interest")}>Register interest</Link>
+          </div>
           <div className={styles.sessionGrid}>
             {feed.map((request) => (
               <article key={request.id} className={`${styles.sessionCard} ${request.lane === "social" ? "" : styles.coffeeSession}`}>
@@ -76,6 +83,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   {request.hostDisplayName ? <span>{request.hostDisplayName}</span> : null}
                 </div> : <p className={styles.privacyNote}>Exact meetup details are shared privately after both people agree.</p>}
                 {request.verifiedOnly ? <span className={styles.verified}><ShieldCheck size={14} /> Email-confirmed replies only</span> : null}
+                {!isSampleFeed && <div className={styles.planActions}>
+                  <Link className={styles.primary} href={signupUrl("/requests/" + request.id)}>Request to join</Link>
+                  <Link className={styles.textLink} href={"/explore/requests/" + request.id}>View details</Link>
+                </div>}
               </article>
             ))}
           </div>
@@ -94,7 +105,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className={styles.joinCopy}><span className={styles.joinIcon}><span className={styles.pairMark} aria-hidden="true" /></span><p className={styles.kicker}>YOUR NEXT CHAPTER STARTS SMALL</p><h2>Same to-do list.<br /><span>New +1.</span></h2><p>Make room for a little company. Your first plan starts here.</p>
             <div className={styles.safetyNote}><ShieldCheck size={23} /><div><h3>Fun plans. Thoughtful boundaries.</h3><p>Meet in public. Keep personal details private. Block or report when you need to. Email confirmation isn’t identity or venue verification.</p><Link href="/safety/reporting">How safety works <ArrowRight size={15} /></Link></div></div>
           </div>
-          <AuthPanel nextPath={nextPath} />
+          <AuthPanel key={nextPath + signup} initialMode={signup ? "signup" : "signin"} nextPath={nextPath} />
         </section>
         <SiteFooter />
       </div>

@@ -16,11 +16,12 @@ const subscribeToHydration = () => () => {};
 
 interface AuthPanelProps {
   nextPath?: string;
+  initialMode?: Mode;
 }
 
-export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
+export function AuthPanel({ initialMode = "signin", nextPath = "/feed" }: AuthPanelProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -72,6 +73,7 @@ export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          nextPath,
           email,
           password,
           displayName,
@@ -95,12 +97,13 @@ export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
 
       if (mode === "signup" && payload?.requiresEmailVerification) {
         setPassword("");
+        setMode("signin");
         setStatus("Account created. Check your inbox to confirm your email, then sign in.");
         setStatusTone("success");
         return;
       }
 
-      setStatus("Welcome back. Opening your private feed...");
+      setStatus("Opening your next step…");
       setStatusTone("success");
       router.push(nextPath);
       router.refresh();

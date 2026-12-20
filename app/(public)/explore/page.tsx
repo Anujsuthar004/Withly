@@ -1,3 +1,4 @@
+import { signupUrl } from "@/lib/intent";
 import Link from "next/link";
 
 import { PublicPageShell } from "@/components/public-page-shell";
@@ -43,6 +44,10 @@ export default async function ExplorePage() {
         </section>
       ) : null}
 
+      <div className="button-row">
+        <Link className="primary-button" href={signupUrl("/requests/new")}>Host a session</Link>
+        <Link className="ghost-button" href={signupUrl("/interest")}>Register interest</Link>
+      </div>
       {feed.length > 0 ? (
         <section className="preview-section">
           <div className="preview-grid">
@@ -76,6 +81,7 @@ export default async function ExplorePage() {
                 </div>
                 {!isSampleFeed ? (
                   <div className="button-row card-action-row">
+                    <Link className="primary-button compact" href={signupUrl("/requests/" + request.id)}>Request to join</Link>
                     <Link className="ghost-button compact" href={`/explore/requests/${request.id}`}>
                       View details
                     </Link>

@@ -5,6 +5,7 @@ import { logAppEvent } from "@/lib/logger";
 import { enforceRateLimit, prepareAuthCaptcha } from "@/lib/security";
 import { createSupabaseRouteClient } from "@/lib/supabase/route";
 import { signUpSchema } from "@/lib/validators";
+import { growthIntent } from "@/lib/intent";
 import { authEmailRedirect } from "@/lib/auth-redirect";
 
 function requestMeta(request: NextRequest) {
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
         terms_accepted_at: new Date().toISOString(),
         terms_version: "2026-09-24",
       },
-      emailRedirectTo: authEmailRedirect(SITE_URL, request.nextUrl.origin, "/profile"),
+      emailRedirectTo: authEmailRedirect(SITE_URL, request.nextUrl.origin, growthIntent(payload.data.nextPath) ?? "/profile"),
     },
   });
 
