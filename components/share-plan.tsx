@@ -1,5 +1,6 @@
 "use client";
 
+import { measure } from "@/components/growth";
 import { useState } from "react";
 
 export function SharePlan({ id }: { id: string }) {
@@ -12,6 +13,7 @@ export function SharePlan({ id }: { id: string }) {
     if (navigator.share) {
       try {
         await navigator.share({ title: "Join a session on Withly", url });
+        measure("session_shared", id);
         setMessage("Shared.");
         return;
       } catch (error) {
@@ -20,6 +22,7 @@ export function SharePlan({ id }: { id: string }) {
     }
     try {
       await navigator.clipboard.writeText(url);
+      measure("session_shared", id);
       setMessage("Link copied.");
     } catch {
       setManual(url);

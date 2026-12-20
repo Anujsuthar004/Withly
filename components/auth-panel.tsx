@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore, useTransition } from "react";
 import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
+import { measure, sourceCodes } from "@/components/growth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -73,6 +74,7 @@ export function AuthPanel({ initialMode = "signin", nextPath = "/feed" }: AuthPa
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          acquisition: mode === "signup" ? sourceCodes() : undefined,
           nextPath,
           email,
           password,
@@ -202,7 +204,7 @@ export function AuthPanel({ initialMode = "signin", nextPath = "/feed" }: AuthPa
             <input
               type="text"
               value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
+              onChange={(event) => { measure("signup_started"); setDisplayName(event.target.value); }}
               placeholder="Choose the name people will see"
               autoComplete="nickname"
               minLength={2}

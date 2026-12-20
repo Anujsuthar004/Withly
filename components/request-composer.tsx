@@ -206,7 +206,7 @@ export function RequestComposer({ preview, onStatus, statusMessage }: RequestCom
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="What should your focus buddy know about the pace, intent (e.g. silent focus with headphones vs brainstorming), and cafe spot?"
+                  placeholder="Describe the activity and pace. Keep names, contact details and the exact venue out of public text."
                   minLength={24}
                   maxLength={600}
                   rows={4}

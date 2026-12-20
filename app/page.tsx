@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, BookOpen, Check, Coffee, Headphones, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { growthIntent, signupUrl } from "@/lib/intent";
+import { ViewEvent } from "@/components/growth";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -66,7 +67,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
           <p className={styles.sectionDescription}>{isSampleFeed ? "A peek at the kind of plans you can make. These are examples, not live sessions." : "Explore public session previews. Sign in to request to join and coordinate privately."}</p>
           {feedError ? <p className={styles.notice} role="status">Open requests are temporarily unavailable. {feedError}</p> : null}
-          {!feedError && !isSampleFeed && feed.length === 0 ? <div className={styles.notice}><strong>No open sessions right now.</strong> Set a time for your next study session, work sprint or coffee break and invite someone to join.</div> : null}
+          {!feedError && !isSampleFeed && feed.length === 0 ? <div className={styles.notice}><ViewEvent name="empty_state_view" /><strong>No open sessions right now.</strong> Set a time for your next study session, work sprint or coffee break and invite someone to join.</div> : null}
           <div className={styles.planActions}>
             <Link className={styles.primary} href={signupUrl("/requests/new")}>Host a session <ArrowRight size={18} /></Link>
             <Link className={styles.textLink} href={signupUrl("/interest")}>Register interest</Link>

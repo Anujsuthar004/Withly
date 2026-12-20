@@ -84,7 +84,7 @@ export function RequestDetailPage({ detail, preview, myRequest, joinReviews, alr
             <section className={styles.joinCard}>
               <span className={styles.smallMark} aria-hidden="true" /><h2>Could you be the +1?</h2><p>A short hello helps the host get to know you. They’ll review your request before a chat opens.</p>
               <label className={styles.introLabel} htmlFor="request-intro">Your introduction</label>
-              <textarea id="request-intro" rows={4} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="What caught your eye about this plan?" maxLength={220} disabled={preview || isJoining} />
+              <textarea id="request-intro" rows={4} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="What caught your eye about this plan?" maxLength={220} disabled={preview || sent || isJoining} />
               <span className={styles.characterCount}>{intro.length}/220</span>
               <button className={styles.primary} type="button" disabled={preview || sent || isJoining} onClick={() => void handleJoin()}>{preview ? "Preview mode only" : sent ? "Request sent" : isJoining ? "Sending..." : "Request to join"}<ArrowUpRight size={16} /></button>
             </section>

@@ -1,3 +1,4 @@
+import { ViewEvent } from "@/components/growth";
 import Link from "next/link";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -61,7 +62,7 @@ export default async function ExploreRequestPage({ params }: { params: Promise<{
     <PublicPageShell><div className={styles.page}>
       <section className="section-title">
         <p className="kicker">Request</p>
-        <h1>{request.title}</h1>
+        <ViewEvent name="session_view" /><h1>{request.title}</h1>
         <p>Exact meetup details stay private until both people decide to continue.</p>
       </section>
 
