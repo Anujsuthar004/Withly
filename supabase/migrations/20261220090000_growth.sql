@@ -45,3 +45,18 @@ end $$;
 revoke execute on function public.prevent_repeat_reply() from public,anon,authenticated;
 create trigger reject_repeat_reply before insert on public.join_requests
   for each row execute function public.prevent_repeat_reply();
+
+-- Review may race expiry or a previous decision. Never turn a stale reply into a match.
+create function public.check_match_transition() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.expires_at <= now() or not exists (
+    select from public.join_requests where request_id=old.id
+      and joiner_id=new.matched_user_id and status='pending'
+  ) then raise exception 'This session or reply is no longer available.'; end if;
+  return new;
+end $$;
+revoke execute on function public.check_match_transition() from public,anon,authenticated;
+create trigger check_pending_match before update of status on public.requests
+  for each row when (old.status='open' and new.status='matched')
+  execute function public.check_match_transition();

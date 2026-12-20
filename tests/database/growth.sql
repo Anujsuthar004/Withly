@@ -34,4 +34,28 @@ select public.record_day_seven('10000000-0000-4000-8000-000000000001');
 select public.record_day_seven('10000000-0000-4000-8000-000000000002');
 reset role;
 do $$ begin assert (select count(*)=1 from public.day_seven_returns); end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000001';
+select set_config('test.plan',public.create_request('social','Session for QA','A clear plan in a busy public place.',
+  'Public park',now()+interval '1 hour',5,array['coffee'],true,true,now()+interval '6 hours')::text,true);
+do $$ begin
+  perform public.submit_join_request(current_setting('test.plan')::uuid,'Self');
+  raise exception 'Self-join allowed';
+exception when raise_exception then if sqlerrm <> 'You cannot join your own request.' then raise; end if; end $$;
+set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000002';
+select set_config('test.reply',public.submit_join_request(current_setting('test.plan')::uuid,'Reply')::text,true);
+set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000001';
+select public.review_join_request(current_setting('test.reply')::uuid,'declined');
+do $$ begin
+  perform public.review_join_request(current_setting('test.reply')::uuid,'accepted');
+  raise exception 'Stale decision allowed';
+exception when raise_exception then if sqlerrm <> 'This session or reply is no longer available.' then raise; end if; end $$;
+reset role;
+do $$ begin
+  assert exists(select from public.notifications where kind='join_request_declined' and ref_id=current_setting('test.plan')::uuid);
+  update public.requests set expires_at=now()-interval '1 minute' where id=current_setting('test.plan')::uuid;
+  assert public.expire_stale_requests()=1;
+  assert (select status='cancelled' from public.requests where id=current_setting('test.plan')::uuid);
+  assert public.get_public_request_detail(current_setting('test.plan')::uuid) is null;
+end $$;
 rollback;
