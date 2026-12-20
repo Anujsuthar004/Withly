@@ -21,7 +21,9 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
-  return new NextResponse(JSON.stringify(data, null, 2), {
+  const interest = await supabase.from("session_interest").select("locality, activity, days, slot, created_at").maybeSingle();
+  if (interest.error) return NextResponse.json({ error: "Export temporarily unavailable." }, { status: 503 });
+  return new NextResponse(JSON.stringify({ ...data, sessionInterest: interest.data }, null, 2), {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",

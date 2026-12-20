@@ -17,6 +17,7 @@ export default function PrivacyPage() {
         {
           title: "What we collect",
           body: [
+            "Optional session interest stores one locality, activity and preferred days and time per account for local demand planning. Administrators see grouped demand. Withdraw from Account to delete the preference. Saving it does not subscribe you to alerts.",
             "We process account and profile information, email-confirmation status, requests, join activity, private session messages, availability windows, safety check-ins, in-app SOS records, reports, blocks, feedback, account exports, and deletion requests.",
             "If you provide them, we also process an emergency-contact record and a browser push subscription. The current SOS feature does not message that external contact or emergency services.",
             "Security data can include pseudonymized network identifiers, user-agent information, rate-limit events, and application logs. We do not ask for government identification in the current product.",

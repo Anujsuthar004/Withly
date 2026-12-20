@@ -75,6 +75,10 @@ set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002';
 set local request.jwt.claims = '{"role":"authenticated"}';
 select set_config('test.join_id', public.submit_join_request(current_setting('test.request_id')::uuid, 'I would like to join')::text, true);
+do $$ begin
+  perform public.submit_join_request(current_setting('test.request_id')::uuid, 'Retry');
+  raise exception 'Duplicate allowed';
+exception when raise_exception then if sqlerrm <> 'You already replied to this session.' then raise; end if; end $$;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 select public.review_join_request(current_setting('test.join_id')::uuid, 'accepted');
 do $$ begin
