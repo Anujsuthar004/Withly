@@ -43,8 +43,12 @@ test("public explore and 404 preserve navigation", async ({ page }) => {
   await page.screenshot({ path: "test-results/polish-explore.png", fullPage: true, animations: "disabled" });
   await page.getByRole("link", { name: "2-hour deep work & coffee sprint", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("2-hour deep work & coffee sprint");
-  await page.getByRole("link", { name: "Sign in to request to join" }).click();
-  await expect(page).toHaveURL(/\?next=.*#join$/);
+  await expect(page.getByText("Example session", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Request to join" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to explore" }).click();
+  await page.getByRole("link", { name: "Host a session" }).click();
+  await expect(page).toHaveURL(/mode=signup&next=%2Frequests%2Fnew#join$/);
+  await expect(page.getByLabel("Display name")).toBeVisible();
   await page.goto("/unknown-audit-page");
   await expect(page.getByRole("heading", { name: "Page not found." })).toBeVisible();
   await page.screenshot({ path: "test-results/polish-404.png", animations: "disabled" });

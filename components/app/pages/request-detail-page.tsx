@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, MessageCircleMore, ShieldCheck, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { deleteRequestAction, hideThreadAction, submitJoinRequestAction } from "@/app/workspace/actions";
+import { SharePlan } from "@/components/share-plan";
 import { JoinReviewPanel } from "@/components/app/join-review-panel";
 import { SessionControls } from "@/components/app/session-controls";
 import type { WorkspaceJoinReview, WorkspaceRequest } from "@/lib/supabase/types";
@@ -18,23 +19,25 @@ type RequestDetail = {
   hostDisplayName?: string | null; tags?: string[];
 };
 
-export function RequestDetailPage({ detail, preview, myRequest, joinReviews, unavailableMessage = "" }: {
+export function RequestDetailPage({ detail, preview, myRequest, joinReviews, alreadySent = false, unavailableMessage = "" }: {
   detail: RequestDetail; preview: boolean; myRequest: WorkspaceRequest | null;
-  joinReviews: WorkspaceJoinReview[]; unavailableMessage?: string;
+  alreadySent?: boolean; joinReviews: WorkspaceJoinReview[]; unavailableMessage?: string;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState("");
   const [intro, setIntro] = useState("");
+  const [submitted, setSent] = useState(false);
+  const sent = submitted || alreadySent;
   const [isJoining, setIsJoining] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleJoin() {
-    if (preview || isJoining) return;
+    if (preview || sent || isJoining) return;
     setIsJoining(true);
     try {
       const result = await submitJoinRequestAction({ requestId: detail.id, introMessage: intro });
       setStatus(result.message);
-      if (result.ok) { setIntro(""); router.refresh(); }
+      if (result.ok) { setSent(true); setIntro(""); router.refresh(); }
     } catch { setStatus("Could not send your introduction. Please try again."); }
     finally { setIsJoining(false); }
   }
@@ -81,9 +84,9 @@ export function RequestDetailPage({ detail, preview, myRequest, joinReviews, una
             <section className={styles.joinCard}>
               <span className={styles.smallMark} aria-hidden="true" /><h2>Could you be the +1?</h2><p>A short hello helps the host get to know you. They’ll review your request before a chat opens.</p>
               <label className={styles.introLabel} htmlFor="request-intro">Your introduction</label>
-              <textarea id="request-intro" rows={4} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="What caught your eye about this plan?" maxLength={220} disabled={preview || isJoining} />
+              <textarea id="request-intro" rows={4} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="What caught your eye about this plan?" maxLength={220} disabled={preview || sent || isJoining} />
               <span className={styles.characterCount}>{intro.length}/220</span>
-              <button className={styles.primary} type="button" disabled={preview || isJoining} onClick={() => void handleJoin()}>{preview ? "Preview mode only" : isJoining ? "Sending..." : "Request to join"}<ArrowUpRight size={16} /></button>
+              <button className={styles.primary} type="button" disabled={preview || sent || isJoining} onClick={() => void handleJoin()}>{preview ? "Preview mode only" : sent ? "Request sent" : isJoining ? "Sending..." : "Request to join"}<ArrowUpRight size={16} /></button>
             </section>
           ) : (
             <section className={styles.manageCard}>
@@ -92,6 +95,7 @@ export function RequestDetailPage({ detail, preview, myRequest, joinReviews, una
               <p>{myRequest.status === "open" ? `${myRequest.pendingJoinCount} pending ${myRequest.pendingJoinCount === 1 ? "reply" : "replies"}. Read their introductions below the plan.` : myRequest.partnerDisplayName ? `Connected with ${myRequest.partnerDisplayName}.` : `This request is ${myRequest.status}.`}</p>
               {myRequest.status === "matched" ? <Link className={styles.primary} href={`/sessions/${detail.id}`}><MessageCircleMore size={16} /> Open chat <ArrowUpRight size={16} /></Link> : null}
               {myRequest.status === "open" ? <a className={styles.secondary} href="#request-replies">Review replies <ArrowUpRight size={15} /></a> : null}
+              {!preview && myRequest.status === "open" && <SharePlan id={detail.id} />}
               <div className={styles.removeArea}><p>{myRequest.status === "open" ? "Deleting removes this request permanently." : "Deleting chat hides it from your history, not your companion’s."}</p><button className={styles.delete} type="button" disabled={preview || isDeleting} onClick={() => void handleDelete()}><Trash2 size={15} />{isDeleting ? "Removing..." : myRequest.status === "open" ? "Delete Request" : "Delete Chat"}</button></div>
             </section>
           )}

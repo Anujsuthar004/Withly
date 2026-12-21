@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore, useTransition } from "react";
 import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
+import { measure, sourceCodes } from "@/components/growth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -16,11 +17,12 @@ const subscribeToHydration = () => () => {};
 
 interface AuthPanelProps {
   nextPath?: string;
+  initialMode?: Mode;
 }
 
-export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
+export function AuthPanel({ initialMode = "signin", nextPath = "/feed" }: AuthPanelProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -72,6 +74,8 @@ export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          acquisition: mode === "signup" ? sourceCodes() : undefined,
+          nextPath,
           email,
           password,
           displayName,
@@ -95,12 +99,13 @@ export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
 
       if (mode === "signup" && payload?.requiresEmailVerification) {
         setPassword("");
+        setMode("signin");
         setStatus("Account created. Check your inbox to confirm your email, then sign in.");
         setStatusTone("success");
         return;
       }
 
-      setStatus("Welcome back. Opening your private feed...");
+      setStatus("Opening your next step…");
       setStatusTone("success");
       router.push(nextPath);
       router.refresh();
@@ -199,7 +204,7 @@ export function AuthPanel({ nextPath = "/feed" }: AuthPanelProps) {
             <input
               type="text"
               value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
+              onChange={(event) => { measure("signup_started"); setDisplayName(event.target.value); }}
               placeholder="Choose the name people will see"
               autoComplete="nickname"
               minLength={2}

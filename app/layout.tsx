@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import { Growth } from "@/components/growth";
 
 import "@/app/globals.css";
 import { SITE_URL } from "@/lib/env";
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}
-        <Analytics />
+        <Growth />
       </body>
     </html>
   );

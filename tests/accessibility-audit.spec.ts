@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 
-const routes = ["/", "/feed", "/requests", "/requests/new", "/inbox", "/sessions", "/sessions/d9fd0d36-e844-4133-a0a1-74488992ae98", "/requests/8af9710e-0cb1-419a-85ce-a90dc5fcdf20", "/profile", "/account", "/alerts", "/explore", "/explore/requests/8af9710e-0cb1-419a-85ce-a90dc5fcdf20", "/auth/reset-password", "/auth/error", "/safety/reporting", "/legal/privacy", "/legal/terms", "/legal/community", "/unknown-audit-page"];
+const routes = ["/", "/interest", "/feed", "/requests", "/requests/new", "/inbox", "/sessions", "/sessions/d9fd0d36-e844-4133-a0a1-74488992ae98", "/requests/8af9710e-0cb1-419a-85ce-a90dc5fcdf20", "/profile", "/account", "/alerts", "/explore", "/explore/requests/8af9710e-0cb1-419a-85ce-a90dc5fcdf20", "/auth/reset-password", "/auth/error", "/safety/reporting", "/legal/privacy", "/legal/terms", "/legal/community", "/unknown-audit-page"];
 
 for (const width of [360, 1440]) {
   test(`automated accessibility checks at ${width}px`, async ({ page }) => {

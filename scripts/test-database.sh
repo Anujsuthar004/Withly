@@ -13,3 +13,4 @@ for migration in supabase/migrations/*.sql; do
 done
 psql -X -v ON_ERROR_STOP=1 -f tests/database/security.sql
 psql -X -v ON_ERROR_STOP=1 -f tests/database/session-safety.sql
+psql -X -v ON_ERROR_STOP=1 -f tests/database/growth.sql

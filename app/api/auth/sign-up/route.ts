@@ -5,6 +5,8 @@ import { logAppEvent } from "@/lib/logger";
 import { enforceRateLimit, prepareAuthCaptcha } from "@/lib/security";
 import { createSupabaseRouteClient } from "@/lib/supabase/route";
 import { signUpSchema } from "@/lib/validators";
+import { campaign } from "@/lib/growth";
+import { growthIntent } from "@/lib/intent";
 import { authEmailRedirect } from "@/lib/auth-redirect";
 
 function requestMeta(request: NextRequest) {
@@ -54,11 +56,12 @@ export async function POST(request: NextRequest) {
     options: {
       captchaToken: payload.data.captchaToken ?? undefined,
       data: {
+        acquisition: campaign(payload.data.acquisition),
         display_name: payload.data.displayName,
         terms_accepted_at: new Date().toISOString(),
         terms_version: "2026-09-24",
       },
-      emailRedirectTo: authEmailRedirect(SITE_URL, request.nextUrl.origin, "/profile"),
+      emailRedirectTo: authEmailRedirect(SITE_URL, request.nextUrl.origin, growthIntent(payload.data.nextPath) ?? "/profile"),
     },
   });
 

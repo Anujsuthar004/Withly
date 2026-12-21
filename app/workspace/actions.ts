@@ -1120,3 +1120,24 @@ export async function joinCommunityAction(_prev: ActionResult, formData: FormDat
     return { ok: false, message };
   }
 }
+
+export async function changeInterest(form: FormData): Promise<ActionResult> {
+  const { supabase, user, error } = await requireSupabaseSession();
+  if (!supabase || !user) return error ?? { ok: false, message: "Please sign in." };
+  const remove = form.get("action") === "withdraw";
+  if (!remove && !user.email_confirmed_at) return { ok: false, message: "Confirm your email first." };
+  if (!remove && form.get("action") !== "save") return { ok: false, message: "Choose an action." };
+  if (!remove) {
+    const limited = await enforceAuthenticatedActionLimit(user.id, "save-interest", 10, 600000);
+    if (limited) return limited;
+  }
+  const result = remove
+    ? await supabase.from("session_interest").delete().eq("member", user.id)
+    : await supabase.rpc("save_interest", {
+        area: String(form.get("area") ?? "").trim(),
+        kind: form.get("activity"), preferred_days: form.get("days"), preferred_slot: form.get("slot"),
+      });
+  if (result.error) return { ok: false, message: "Could not update your interest. Check your details or try again later." };
+  revalidatePath("/interest");
+  return { ok: true, message: remove ? "Interest withdrawn." : "Interest saved. You can change it anytime." };
+}

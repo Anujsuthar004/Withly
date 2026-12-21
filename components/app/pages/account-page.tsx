@@ -16,6 +16,7 @@ export function AccountPage({ preview, initialStatus }: { preview: boolean; init
         <div><p className={styles.kicker}>YOUR SPACE. YOUR CHOICES.</p><h1>Make yourself<br /><span>comfortable.</span></h1><p className={styles.intro}>Your data, your people, your next chapter. Keep the important account controls close at hand.</p></div>
         <div className={styles.heroIcon} aria-hidden="true"><ShieldCheck size={68} strokeWidth={1.5} /><span>IN YOUR HANDS</span></div>
       </section>
+      <Link href="/interest" className="ghost-button">Manage session interest</Link>
       {preview ? <p className={styles.previewNote}>Preview account · Exports, changes and deletion are disabled. No personal data is being changed.</p> : null}
       {status && !preview ? <p className={styles.notice} role="status">{status}</p> : null}
       <div className={styles.layout}>

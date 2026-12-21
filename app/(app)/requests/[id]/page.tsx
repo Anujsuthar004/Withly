@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+
+import { getSupabaseServerClientOrNull } from "@/lib/supabase/server";
 import Link from "next/link";
 import styles from "@/app/requests-design.module.css";
 
@@ -15,7 +16,8 @@ export default async function RequestDetailRoute({ params }: { params: Promise<{
   const myRequest = workspace.snapshot.myRequests.find((entry) => entry.id === id) ?? null;
 
   if (!feedCard && !myRequest && !publicRequest.requestError) {
-    notFound();
+    return <section className={styles.empty}><h1>This plan is no longer available.</h1>
+      <Link className={styles.secondary} href="/feed">Browse other requests</Link></section>;
   }
 
   if (!feedCard && !myRequest) {
@@ -30,6 +32,9 @@ export default async function RequestDetailRoute({ params }: { params: Promise<{
       </div>
     );
   }
+
+  const db = !myRequest && !workspace.preview ? await getSupabaseServerClientOrNull() : null;
+  const reply = db ? await db.from("join_requests").select("status").eq("request_id", id).maybeSingle() : null;
 
   const detail = {
     id,
@@ -47,6 +52,8 @@ export default async function RequestDetailRoute({ params }: { params: Promise<{
 
   return (
     <RequestDetailPage
+      key={id}
+      alreadySent={Boolean(reply?.data)}
       detail={detail}
       preview={workspace.preview}
       myRequest={myRequest}
